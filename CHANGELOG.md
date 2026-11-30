@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Bounded scene/physics obstacle adapter, crossed-thickness sampling, listener-relative pan and time-based transition smoothing for tasks #1 and #2.
+
 - **Added**
   - (placeholder)
 
