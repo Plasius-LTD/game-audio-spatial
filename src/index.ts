@@ -62,3 +62,68 @@ export function estimateAcousticOcclusion(input: AcousticOcclusionInput): Acoust
 }
 function clampUnit(value: number): number { return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0; }
 function finiteOr(value: number, fallback: number): number { return Number.isFinite(value) ? value : fallback; }
+
+export type AcousticPosition = readonly [number, number, number];
+/** World-space axis-aligned bounds supplied by scene/physics adapters. */
+export interface AcousticObstacleBounds {
+  readonly obstacleId: string;
+  readonly min: AcousticPosition;
+  readonly max: AcousticPosition;
+  readonly material: AcousticMaterialProfile;
+}
+export interface AcousticSceneEstimate extends AcousticOcclusionEstimate {
+  readonly pan: number;
+  readonly obstacleIds: readonly string[];
+}
+
+/** Sample a bounded direct path. Hosts can use raycast hits with estimateAcousticOcclusion instead. */
+export function sampleAcousticScene(input: {
+  listener: AcousticPosition;
+  emitter: AcousticPosition;
+  obstacles: readonly AcousticObstacleBounds[];
+  enabled?: boolean;
+  listenerRight?: AcousticPosition;
+}): AcousticSceneEstimate {
+  const validPosition = (value: AcousticPosition) => value.length === 3 && value.every(Number.isFinite);
+  const right = input.listenerRight ?? [1, 0, 0];
+  if (!validPosition(input.listener) || !validPosition(input.emitter) || !validPosition(right) || input.obstacles.length > 256) throw new RangeError("Invalid acoustic scene");
+  const direction = input.emitter.map((value, axis) => value - input.listener[axis]!);
+  const distance = Math.hypot(...direction);
+  const samples: AcousticObstacleSample[] = [];
+  for (const obstacle of input.obstacles) {
+    if (!validPosition(obstacle.min) || !validPosition(obstacle.max) || obstacle.min.some((value, axis) => value > obstacle.max[axis]!)) throw new RangeError("Invalid acoustic bounds");
+    if (input.enabled === false) continue;
+    let enter = 0;
+    let exit = 1;
+    // Segment/slab intersection yields actual distance travelled inside each obstacle.
+    for (let axis = 0; axis < 3; axis++) {
+      const delta = direction[axis]!;
+      const origin = input.listener[axis]!;
+      if (Math.abs(delta) < 1e-10) {
+        if (origin < obstacle.min[axis]! || origin > obstacle.max[axis]!) exit = -1;
+      } else {
+        const a = (obstacle.min[axis]! - origin) / delta;
+        const b = (obstacle.max[axis]! - origin) / delta;
+        enter = Math.max(enter, Math.min(a, b));
+        exit = Math.min(exit, Math.max(a, b));
+      }
+    }
+    if (exit > enter && distance > 0) samples.push({ obstacleId: obstacle.obstacleId, material: obstacle.material, thicknessMeters: (exit - enter) * distance });
+  }
+  const rightLength = Math.hypot(...right);
+  const pan = distance && rightLength ? direction.reduce((sum, value, axis) => sum + value * right[axis]!, 0) / (distance * rightLength) : 0;
+  return Object.freeze({ ...estimateAcousticOcclusion({ distanceMeters: distance, obstacles: samples }), pan: Math.max(-1, Math.min(1, pan)), obstacleIds: Object.freeze(samples.map(sample => sample.obstacleId)) });
+}
+
+/** Exponential smoothing is stable across variable host update rates. */
+export function smoothAcousticParameters(
+  previous: { gain: number; lowPassHz: number; pan: number },
+  target: { gain: number; lowPassHz: number; pan: number },
+  elapsedSeconds: number,
+  timeConstantSeconds = 0.08,
+): { gain: number; lowPassHz: number; pan: number } {
+  if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 0 || !Number.isFinite(timeConstantSeconds) || timeConstantSeconds <= 0
+    || !Object.values(previous).every(Number.isFinite) || !Object.values(target).every(Number.isFinite)) throw new RangeError("Invalid acoustic transition");
+  const amount = 1 - Math.exp(-elapsedSeconds / timeConstantSeconds);
+  return { gain: previous.gain + (target.gain - previous.gain) * amount, lowPassHz: previous.lowPassHz + (target.lowPassHz - previous.lowPassHz) * amount, pan: previous.pan + (target.pan - previous.pan) * amount };
+}

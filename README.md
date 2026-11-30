@@ -1,5 +1,18 @@
 # @plasius/game-audio-spatial
 
+## Scene Sampling
+
+`sampleAcousticScene({ listener, emitter, obstacles, enabled, listenerRight })`
+accepts world-space positions and up to 256 axis-aligned obstacle bounds from the
+host's scene/physics adapter. It measures segment thickness through each crossed
+obstacle and returns distance/material attenuation, filter cutoff, pan and hit IDs.
+An explicit `enabled: false` retains distance/pan while bypassing obstacles.
+`listenerRight` defaults to world +X. Supply the camera's right axis for rotated listeners.
+`smoothAcousticParameters(previous, target, elapsedSeconds)` smooths transitions.
+For oriented geometry, the host can pass physics raycast thickness samples directly
+to `estimateAcousticOcclusion`. This direct-path approximation does not simulate
+diffraction, reflections or room reverb.
+
 [![npm version](https://img.shields.io/npm/v/@plasius/game-audio-spatial.svg)](https://www.npmjs.com/package/@plasius/game-audio-spatial)
 [![Build Status](https://img.shields.io/github/actions/workflow/status/Plasius-LTD/game-audio-spatial/ci.yml?branch=main&label=build&style=flat)](https://github.com/Plasius-LTD/game-audio-spatial/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/codecov/c/github/Plasius-LTD/game-audio-spatial)](https://codecov.io/gh/Plasius-LTD/game-audio-spatial)
