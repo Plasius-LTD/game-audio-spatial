@@ -63,18 +63,20 @@
   "homepage": "https://github.com/Plasius-LTD/game-audio-spatial#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@plasius/gpu-performance": "^0.1.17",
+    "@plasius/gpu-renderer": "^0.2.69",
     "@types/node": "^25.7.0",
     "@typescript-eslint/eslint-plugin": "^8.73.0",
     "@typescript-eslint/parser": "^8.73.0",
     "@vitest/coverage-v8": "^5.1.1",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
+    "rimraf": "^6.1.4",
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.1",
-    "rimraf": "^6.1.4",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
   },
   "publishConfig": {
     "access": "public"
@@ -98,6 +100,5 @@
   },
   "engines": {
     "node": ">=24"
-  },
-  "dependencies": {}
+  }
 }

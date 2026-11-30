@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add bounded shared renderer BVH traversal using the existing renderer triangle intersector and explicit acoustic material/thickness bindings; low fidelity can select same-revision shared AABB geometry.
+
+- Add revisioned shared collision-world queries, bounded AABB traversal, material-only multi-ray occlusion, and fair asynchronous emitter sampling.
+- Add high/balanced/low quality profiles and an injected adapter for the existing GPU performance governor, retaining coarse occlusion under load.
+- Bound query concurrency, deadlines and emitter counts; discard stale pose/world results and prevent unbounded hung-query accumulation.
+- Validate performance integration against the published GPU governor and include tests in TypeScript checks.
+
 - **Added**
   - (placeholder)
 

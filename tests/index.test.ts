@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_ACOUSTIC_MATERIALS, GAME_AUDIO_SPATIAL_ENV_PREFIX, GAME_AUDIO_SPATIAL_FEATURE_FLAG_ID, GAME_AUDIO_SPATIAL_PACKAGE, estimateAcousticOcclusion, packageDescriptor } from "../src/index.js";
+import { ACOUSTIC_COORDINATE_CONVENTION, DEFAULT_ACOUSTIC_MATERIALS, GAME_AUDIO_SPATIAL_ENV_PREFIX, GAME_AUDIO_SPATIAL_FEATURE_FLAG_ID, GAME_AUDIO_SPATIAL_PACKAGE, estimateAcousticOcclusion, packageDescriptor } from "../src/index.js";
 
 describe("@plasius/game-audio-spatial", () => {
   it("exports package metadata", () => {
+    expect(ACOUSTIC_COORDINATE_CONVENTION).toEqual({ handedness: "right-handed", upAxis: "y", groundPlane: "xz", up: [0, 1, 0] });
     expect(packageDescriptor.packageName).toBe(GAME_AUDIO_SPATIAL_PACKAGE);
     expect(packageDescriptor.featureFlagId).toBe(GAME_AUDIO_SPATIAL_FEATURE_FLAG_ID);
     expect(packageDescriptor.envPrefix).toBe(GAME_AUDIO_SPATIAL_ENV_PREFIX);
