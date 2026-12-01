@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add normalized materials, explicit portal/door/zone propagation, separate distance/spread/reverb hints and full-state smoothing (#1, #41).
+- Add bounded scene-object projection and injected physics sweeps, with stale-snapshot, cancellation, deadline and retained-capacity fallback controls (#2, #42).
+
 - **Added**
   - (placeholder)
 
