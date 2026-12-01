@@ -13,6 +13,56 @@ For oriented geometry, the host can pass physics raycast thickness samples direc
 to `estimateAcousticOcclusion`. This direct-path approximation does not simulate
 diffraction, reflections or room reverb.
 
+## Propagation and Host Adapters
+
+`sampleAcousticPropagation` adds explicit zones, door/portal openness and optional
+host-owned `pathSample` hits. Supply a portal route when listener/emitter zones
+differ; absent connectivity is an explicit disconnected-zone hard clip. Closed
+wood/glass doors transmit muffled sound; only no-transmission materials seal it.
+`distanceGain` remains separate from material gain, and `spread`/`reverbSend` are
+bounded presentation hints. The host supplies any trusted room impulse response.
+`smoothAcousticPropagation` accepts/preserves full estimates as smoothing state.
+
+`createAcousticSceneAdapter({ project, samplePaths })` samples projected snapshots
+with default limits of 64 obstacle samples across four query paths, 250 ms maximum
+snapshot age, an 8 ms deadline and four concurrent operations. Controls can lower
+budgets, skip work or cancel. Stale, unavailable, cancelled or timed-out providers
+return distance/pan fallback with stable reason codes. An ignored cancellation
+retains its capacity slot until the provider actually settles, preventing retry
+storms. The adapter does not retry or retain world state.
+
+`projectAcousticObjects` processes a bounded prefix with an explicit world-metre
+projector. Validate `@plasius/scene-object` manifests with its existing validator;
+do not reinterpret viewport/local bounds as metres. `@plasius/scene-runtime`
+composition/layout remains host-owned and is not physical world authority.
+
+`createPhysicsAcousticPathSampler` injects the published
+`@plasius/gpu-physics/collision` `sweepSphereAabb` query and a `readBodies` callback.
+It reuses forward/reverse sweeps to measure path thickness without duplicating
+collision logic. Read bodies for the committed
+`PhysicsWorldSnapshot.authoritativeTransformRevision`; preserve the original
+wall-clock capture time. `simulationTimeMs` is not an epoch timestamp.
+
+```ts
+import { sweepSphereAabb } from "@plasius/gpu-physics/collision";
+import { createAcousticSceneAdapter, createPhysicsAcousticPathSampler } from "@plasius/game-audio-spatial";
+
+// Host callbacks project validated, revision-owned data into world metres.
+const adapter = createAcousticSceneAdapter({
+  project: projectCommittedWorldSnapshot,
+  samplePaths: createPhysicsAcousticPathSampler({ sweepSphereAabb, readBodies }),
+});
+const result = await adapter.sample(worldSnapshot, { listener, emitter }, {
+  enabled: storedAudioFlags.sfxOcclusion, signal, maximumObstacles: 32,
+});
+runtime.updateSpatial(commandId, result.estimate);
+```
+
+The only package dependency is the lightweight core contract, imported as types.
+Scene, renderer and physics implementations remain optional host ports and can be
+lazy-loaded by the host. See [the adapter design](docs/design/acoustic-propagation-adapters.md)
+and [TDR 0001](docs/tdrs/tdr-0001-acoustic-adapter-pipeline.md).
+
 [![npm version](https://img.shields.io/npm/v/@plasius/game-audio-spatial.svg)](https://www.npmjs.com/package/@plasius/game-audio-spatial)
 [![Build Status](https://img.shields.io/github/actions/workflow/status/Plasius-LTD/game-audio-spatial/ci.yml?branch=main&label=build&style=flat)](https://github.com/Plasius-LTD/game-audio-spatial/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/codecov/c/github/Plasius-LTD/game-audio-spatial)](https://codecov.io/gh/Plasius-LTD/game-audio-spatial)
