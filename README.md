@@ -31,6 +31,13 @@ return distance/pan fallback with stable reason codes. An ignored cancellation
 retains its capacity slot until the provider actually settles, preventing retry
 storms. The adapter does not retry or retain world state.
 
+The adapter checks the original capture time after projection and again after
+optional path sampling. A capture made during projection is valid. Ages from
+zero through `maximumSnapshotAgeMs` inclusive are accepted. Future or expired
+captures return `stale` with `stale-snapshot`. Omit `nowEpochMs` to read the
+current epoch at each check. Passing a value fixes the clock for that sample
+while the cancellation timer continues to run.
+
 `projectAcousticObjects` processes a bounded prefix with an explicit world-metre
 projector. Validate `@plasius/scene-object` manifests with its existing validator;
 do not reinterpret viewport/local bounds as metres. `@plasius/scene-runtime`

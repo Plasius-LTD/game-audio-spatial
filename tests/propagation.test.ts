@@ -64,6 +64,39 @@ describe("portable acoustic propagation", () => {
 });
 
 describe("scene/physics adapter budgets", () => {
+  it.each([
+    // The clock advances only inside the providers, independently of the timeout timer.
+    { name: "fresh during projection", capture: 1001, projection: 1002, paths: 1002, status: "sampled", calls: 1 },
+    { name: "expired during projection", capture: 1000, projection: 1251, paths: 1251, status: "stale", calls: 0 },
+    { name: "expired during path sampling", capture: 1000, projection: 1200, paths: 1251, status: "stale", calls: 1 },
+    { name: "exact maximum age", capture: 1000, projection: 1200, paths: 1250, status: "sampled", calls: 1 },
+    { name: "future at projection", capture: 1003, projection: 1002, paths: 1003, status: "stale", calls: 0 },
+    { name: "clock moved behind capture", capture: 1000, projection: 1002, paths: 999, status: "stale", calls: 1 },
+    { name: "explicit fixed clock", capture: 1000, projection: 1400, paths: 1500, status: "sampled", calls: 1, fixed: 1000 },
+  ])("checks snapshot freshness after awaits: $name", async ({ capture, projection, paths, status, calls, fixed }) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(1000);
+    const samplePaths = vi.fn(async () => {
+      await Promise.resolve();
+      vi.setSystemTime(paths);
+      return [];
+    });
+    const adapter = createAcousticSceneAdapter({
+      async project() {
+        await Promise.resolve();
+        vi.setSystemTime(projection);
+        return { ...snapshot, capturedAtEpochMs: capture };
+      },
+      samplePaths,
+    });
+    const result = await adapter.sample(null, { listener, emitter }, {
+      maximumSnapshotAgeMs: 250, timeoutMs: 1000, ...(fixed === undefined ? {} : { nowEpochMs: fixed }),
+    });
+    expect(result.status).toBe(status);
+    expect(samplePaths).toHaveBeenCalledTimes(calls);
+    if (status === "stale") expect(result.estimate.reasonCodes).toContain("stale-snapshot");
+  });
+
   it("projects only a bounded prefix and validates world bounds", () => {
     const project = vi.fn((id: number) => id === 2 ? undefined : { ...wall, obstacleId: `wall-${id}` });
     const result = projectAcousticObjects([1, 2, 3], project, 2);

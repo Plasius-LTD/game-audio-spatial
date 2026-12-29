@@ -7,7 +7,11 @@ Status: Accepted. Related ADR: 0003.
 2. Return basic distance/pan immediately for disabled or zero-budget sampling.
 3. Acquire bounded dependency capacity and link caller cancellation/deadline.
 4. Project a committed host snapshot. Validate opaque identity and its original
-   epoch capture time before consuming geometry; never restamp stale frames.
+   epoch capture time after projection. Repeat the age check after awaiting
+   optional paths, before using them. Keep the original capture timestamp.
+   Accept ages in [0, maximumSnapshotAgeMs]. Read the current epoch at each
+   check unless the caller supplied a fixed nowEpochMs for the sample.
+   The timeout budget still starts at admission.
 5. Use a bounded obstacle prefix, or optional physics/path samples whose total
    hit count honors the shared budget. Select the strongest valid host path
    deterministically; do not implement navigation or graph search here.
