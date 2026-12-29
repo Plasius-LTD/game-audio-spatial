@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Check snapshot freshness after asynchronous projection and path sampling so fresh captures are accepted and expired geometry falls back to distance and pan (#42).
 
 - **Security**
   - (placeholder)

@@ -43,7 +43,10 @@ export function createAcousticSceneAdapter<Source>(ports: AcousticSceneAdapterPo
   return {
     async sample(source: Source, input: AcousticAdapterInput, controls: AcousticSamplingControls = {}): Promise<AcousticSamplingResult> {
       const maximumObstacles = controls.maximumObstacles ?? 64, maximumPaths = controls.maximumPaths ?? 4;
-      const maximumAge = controls.maximumSnapshotAgeMs ?? 250, timeout = controls.timeoutMs ?? 8, now = controls.nowEpochMs ?? Date.now();
+      const maximumAge = controls.maximumSnapshotAgeMs ?? 250, timeout = controls.timeoutMs ?? 8;
+      const fixedNow = controls.nowEpochMs;
+      const readClock = () => fixedNow ?? Date.now();
+      const now = readClock();
       if (!Number.isInteger(maximumObstacles) || maximumObstacles < 0 || maximumObstacles > 256
         || !Number.isInteger(maximumPaths) || maximumPaths < 0 || maximumPaths > 4
         || !Number.isFinite(maximumAge) || maximumAge < 0 || maximumAge > 60_000 || !Number.isFinite(timeout) || timeout <= 0 || timeout > 1000
@@ -75,10 +78,19 @@ export function createAcousticSceneAdapter<Source>(ports: AcousticSceneAdapterPo
         assertActive();
         if (!snapshot || !isAcousticId(snapshot.snapshotId) || !Number.isFinite(snapshot.capturedAtEpochMs) || !Array.isArray(snapshot.obstacles)
           || (snapshot.truncated !== undefined && typeof snapshot.truncated !== "boolean")) throw new RangeError("Invalid acoustic snapshot");
-        if (snapshot.capturedAtEpochMs > now || now - snapshot.capturedAtEpochMs > maximumAge) return fallback("stale", "stale-snapshot");
+        const capturedAt = snapshot.capturedAtEpochMs;
+        const isFresh = () => {
+          const age = readClock() - capturedAt;
+          return age >= 0 && age <= maximumAge;
+        };
+        if (!isFresh()) return fallback("stale", "stale-snapshot");
         const bounds = snapshot.obstacles.slice(0, maximumObstacles);
-        const paths = ports.samplePaths && maximumPaths > 0 ? await ports.samplePaths(source, input, { ...context, snapshotId: snapshot.snapshotId }) : [];
-        assertActive();
+        let paths: readonly AcousticPathSample[] = [];
+        if (ports.samplePaths && maximumPaths > 0) {
+          paths = await ports.samplePaths(source, input, { ...context, snapshotId: snapshot.snapshotId });
+          assertActive();
+          if (!isFresh()) return fallback("stale", "stale-snapshot");
+        }
         if (!Array.isArray(paths) || paths.length > maximumPaths) throw new RangeError("Acoustic path budget exceeded");
         let sampledObstacleCount = 0;
         for (const path of paths) {
