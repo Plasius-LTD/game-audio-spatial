@@ -67,6 +67,33 @@ describe("resident voxel direct acoustics", () => {
     expect(backwards.estimate.pan).toBe(-1);
     expect(backwards.estimate.gain).toBeCloseTo(seam.estimate.gain, 12);
   });
+  it("excludes a true endpoint face without hiding a genuinely occupied final interval", () => {
+    for (const [listener, emitter, owned, beyond] of [
+      [[0.5, 0.5, 0.5], [4, 0.5, 0.5], [0, 1, 2, 3], 4],
+      [[3.5, 0.5, 0.5], [0, 0.5, 0.5], [3, 2, 1, 0], -1],
+    ] as const) {
+      for (const after of [undefined, barrier]) {
+        const read: number[] = [];
+        const result = sampleResidentVoxelAcoustics({ listener, emitter,
+          grid: grid(1, x => { read.push(x); return x === beyond ? after : air; }),
+          maximumCells: 4,
+        });
+        expect(read).toEqual(owned);
+        expect(result.status).toBe("sampled");
+        expect(result.estimate.gain).toBeGreaterThan(0);
+        expect(result.materialRuns).toHaveLength(0);
+      }
+    }
+    // Neither a real positive-length sliver nor a coarse epsilon clamp may
+    // silently discard actual unknown occupancy.
+    const sliver = sampleResidentVoxelAcoustics({
+      listener: [0.5, 0.5, 0.5], emitter: [4 + 1e-13, 0.5, 0.5],
+      grid: grid(1, x => x === 4 ? undefined : air),
+    });
+    expect(sliver.status).toBe("unavailable");
+    expect(sliver.sampledCellCount).toBe(5);
+    expect(sliver.estimate.gain).toBe(0);
+  });
   it("fails closed for unknown or malformed material, bounded cells/runs and host read exception", () => {
     const sample = (read: ResidentVoxelAcousticGrid["readCell"], bounds = {}) => sampleResidentVoxelAcoustics({
       listener: [0.5, 0.5, 0.5], emitter: [5.5, 0.5, 0.5], grid: grid(1, read), ...bounds,

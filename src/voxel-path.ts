@@ -77,7 +77,8 @@ export function sampleResidentVoxelAcoustics(input: ResidentVoxelAcousticInput):
   // On an exact half-period tie, deterministic Math.round chooses one branch.
   const wrappedDeltaX = grid.wrapXMeters === undefined ? deltaX :
     deltaX - Math.round(deltaX / grid.wrapXMeters) * grid.wrapXMeters;
-  const emitter: AcousticPosition = [input.listener[0] + wrappedDeltaX, input.emitter[1], input.emitter[2]];
+  const emitter: AcousticPosition = grid.wrapXMeters === undefined ? input.emitter :
+    [input.listener[0] + wrappedDeltaX, input.emitter[1], input.emitter[2]];
   const pose = {
     listener: input.listener, emitter,
     ...(input.listenerRight === undefined ? {} : { listenerRight: input.listenerRight }),
@@ -113,13 +114,13 @@ export function sampleResidentVoxelAcoustics(input: ResidentVoxelAcousticInput):
   const cell = axes.map(axis => Math.floor(start[axis]!) -
     (direction[axis]! < 0 && Number.isInteger(start[axis]!) ? 1 : 0));
   const step = direction.map(Math.sign);
-  const next = axes.map(axis => {
+  const crossing = (axis: typeof axes[number]): number => {
     const d = direction[axis]!;
     if (d === 0) return Infinity;
     const face = cell[axis]! + (d > 0 ? 1 : 0);
     return (face - start[axis]!) / d;
-  });
-  const stride = direction.map(d => d === 0 ? Infinity : 1 / Math.abs(d));
+  };
+  const next = axes.map(crossing);
   let parameter = 0;
   let previousMaterial: AcousticMaterialProfile | undefined;
   while (parameter < 1) {
@@ -163,7 +164,10 @@ export function sampleResidentVoxelAcoustics(input: ResidentVoxelAcousticInput):
     let advanced = false;
     for (const axis of axes) if (next[axis]! <= boundary + PARAMETER_EPSILON) {
       cell[axis] = cell[axis]! + step[axis]!;
-      next[axis] = next[axis]! + stride[axis]!;
+      // Recalculate from the integer face rather than accumulating rounded
+      // strides. An exact endpoint face then divides identical terms, yielding
+      // exactly 1; a genuinely positive fractional final cell remains sampled.
+      next[axis] = crossing(axis);
       advanced = true;
     }
     if (!advanced) return fallback("unavailable", "voxel-grid-progress-invalid");
