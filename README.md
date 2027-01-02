@@ -151,3 +151,16 @@ npm 11.5.1 or newer, uses the protected `production` environment and
 short-lived npm OIDC with provenance, and has no long-lived npm write-token
 fallback. Rollback disables CD; it never rewrites published package history.
 <!-- END PLASIUS RELEASE INTEGRITY -->
+
+
+## Resident voxel paths
+
+`sampleResidentVoxelAcoustics` traverses a bounded known-resident uniform
+collision grid and coalesces contiguous identical acoustic material into
+continuous thickness runs. The existing propagation model then estimates
+source-relative distance, pan, gain and filtering, including optional wrapped X.
+Missing collision or exhausted enabled budgets return conservative silence,
+distinct from deliberate host-disabled distance/pan fallback. Consumers should
+gate or stop incomplete enabled paths rather than assume instantaneous
+WebAudio gain smoothing. See [resident voxel acoustics](./docs/resident-voxel-acoustics.md)
+for the structural read port and optional real native geometry/WebAudio fixture.
