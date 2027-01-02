@@ -67,6 +67,29 @@ describe("resident voxel direct acoustics", () => {
     expect(backwards.estimate.pan).toBe(-1);
     expect(backwards.estimate.gain).toBeCloseTo(seam.estimate.gain, 12);
   });
+  it("preserves maximum-period seam travel, local propagation and explicit disabled fallback", () => {
+    const forward = [999999.5, 0.5, 0.5] as const, end = [0.5, 0.5, 0.5] as const;
+    for (const [listener, emitter, pan, expected] of [
+      [forward, end, 1, [999999, 0]], [end, forward, -1, [0, 999999]],
+    ] as const) {
+      const read: number[] = [];
+      const sample = sampleResidentVoxelAcoustics({
+        listener, emitter, grid: grid(1, x => { read.push(x); return air; }, 1000000),
+      });
+      expect(sample.status).toBe("sampled");
+      expect(read).toEqual(expected);
+      expect(sample.distanceMeters).toBe(1);
+      expect(sample.estimate.pan).toBe(pan);
+      const disabled = sampleResidentVoxelAcoustics({
+        listener, emitter, enabled: false,
+        grid: grid(1, () => { throw Error("disabled must not read"); }, 1000000),
+      });
+      expect(disabled.status).toBe("disabled");
+      expect(disabled.distanceMeters).toBe(1);
+      expect(disabled.estimate.pan).toBe(pan);
+      expect(disabled.estimate.gain).toBeCloseTo(sample.estimate.gain, 12);
+    }
+  });
   it("excludes a true endpoint face without hiding a genuinely occupied final interval", () => {
     for (const [listener, emitter, owned, beyond] of [
       [[0.5, 0.5, 0.5], [4, 0.5, 0.5], [0, 1, 2, 3], 4],

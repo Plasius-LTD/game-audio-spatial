@@ -79,14 +79,18 @@ export function sampleResidentVoxelAcoustics(input: ResidentVoxelAcousticInput):
     deltaX - Math.round(deltaX / grid.wrapXMeters) * grid.wrapXMeters;
   const emitter: AcousticPosition = grid.wrapXMeters === undefined ? input.emitter :
     [input.listener[0] + wrappedDeltaX, input.emitter[1], input.emitter[2]];
+  // Traversal retains unwrapped world-cell coordinates; propagation is
+  // translation-invariant and uses an in-range local X frame at large seams.
+  const localListener: AcousticPosition = wrapCells === undefined ? input.listener : [0, input.listener[1], input.listener[2]];
+  const localEmitter: AcousticPosition = wrapCells === undefined ? emitter : [wrappedDeltaX, emitter[1], emitter[2]];
   const pose = {
-    listener: input.listener, emitter,
+    listener: localListener, emitter: localEmitter,
     ...(input.listenerRight === undefined ? {} : { listenerRight: input.listenerRight }),
     ...(input.emitterRadiusMeters === undefined ? {} : { emitterRadiusMeters: input.emitterRadiusMeters }),
   };
   // Validate the adjusted pose, range and direction through the existing sampler.
   const clear = sampleAcousticScene({ ...pose, obstacles: [] });
-  const distanceMeters = Math.hypot(...axes.map(axis => emitter[axis] - input.listener[axis]));
+  const distanceMeters = Math.hypot(...axes.map(axis => localEmitter[axis] - localListener[axis]));
   let sampledCellCount = 0;
   const runs: AcousticObstacleSample[] = [];
   const fallback = (status: "unavailable" | "budget-exhausted", reason: string): ResidentVoxelAcousticResult => Object.freeze({
