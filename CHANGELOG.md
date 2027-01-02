@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 - **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [0.4.0] - 2027-01-02
+
+- **Added**
   - Bounded resident voxel direct-path adapter with coalesced material thickness, wrapped source-relative poses and explicit unavailable/budget silence (#52).
 
 - **Changed**
@@ -289,3 +303,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [0.3.1]: https://github.com/Plasius-LTD/game-audio-spatial/releases/tag/v0.3.1
 [0.3.2]: https://github.com/Plasius-LTD/game-audio-spatial/releases/tag/v0.3.2
 [0.3.3]: https://github.com/Plasius-LTD/game-audio-spatial/releases/tag/v0.3.3
+[0.4.0]: https://github.com/Plasius-LTD/game-audio-spatial/releases/tag/v0.4.0
