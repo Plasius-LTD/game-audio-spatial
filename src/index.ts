@@ -12,3 +12,5 @@ export { DEFAULT_ACOUSTIC_MATERIALS, normalizeAcousticMaterial, type AcousticMat
 export * from "./direct-path.js";
 export * from "./propagation.js";
 export * from "./adapters.js";
+
+export * from "./voxel-path.js";

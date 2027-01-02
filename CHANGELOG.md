@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 - **Added**
-  - (placeholder)
+  - Bounded resident voxel direct-path adapter with coalesced material thickness, wrapped source-relative poses and explicit unavailable/budget silence (#52).
 
 - **Changed**
   - (placeholder)

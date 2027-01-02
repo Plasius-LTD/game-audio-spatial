@@ -1,0 +1,318 @@
+{
+  "qualification": "native-voxel-acoustic-consumer-offline",
+  "worldArchiveHash": "fb37866a0e2e74f434ed9c3bd89068c8e781cb1f7b2ccd1d2a392aebb0448b5a",
+  "webArchiveHash": "2a688c69614998335baefb1300066721d9f97b212c99bfef5d321933fc4dd2f4",
+  "coreArchiveHash": "398d53cb3b5065c38c269e0d236cf30f036f426958ff844bef2f101333c772cd",
+  "webVersion": "0.3.1",
+  "coreVersion": "0.3.1",
+  "spatialEntryHash": "6678ca7fef39d0a006030c11a91f069e775c1f004dfd43821a15d541f6b53662",
+  "physicalCaveHash": "aeb9f6872fe4cee56716ac4a22f00fa5ec960da829c7e0267b5275df144fba38",
+  "caveColliderFaces": 3838,
+  "cases": {
+    "near": {
+      "status": "sampled",
+      "distanceMeters": 1,
+      "sampledCellCount": 2,
+      "materialRuns": [],
+      "estimate": {
+        "gain": 0.9259259259259258,
+        "lowPassHz": 20000,
+        "hardClipped": false,
+        "reasonCodes": [
+          "distance-attenuation",
+          "sampled-path"
+        ],
+        "pan": -1,
+        "distanceGain": 0.9259259259259258,
+        "spread": 0,
+        "reverbSend": 0,
+        "obstacleIds": [],
+        "portalIds": [],
+        "zoneIds": [],
+        "pathId": "resident-voxel-direct"
+      }
+    },
+    "seam": {
+      "status": "sampled",
+      "distanceMeters": 5,
+      "sampledCellCount": 6,
+      "materialRuns": [],
+      "estimate": {
+        "gain": 0.7142857142857143,
+        "lowPassHz": 20000,
+        "hardClipped": false,
+        "reasonCodes": [
+          "distance-attenuation",
+          "sampled-path"
+        ],
+        "pan": -1,
+        "distanceGain": 0.7142857142857143,
+        "spread": 0,
+        "reverbSend": 0,
+        "obstacleIds": [],
+        "portalIds": [],
+        "zoneIds": [],
+        "pathId": "resident-voxel-direct"
+      }
+    },
+    "far": {
+      "status": "sampled",
+      "distanceMeters": 10,
+      "sampledCellCount": 11,
+      "materialRuns": [],
+      "estimate": {
+        "gain": 0.5555555555555556,
+        "lowPassHz": 20000,
+        "hardClipped": false,
+        "reasonCodes": [
+          "distance-attenuation",
+          "sampled-path"
+        ],
+        "pan": -1,
+        "distanceGain": 0.5555555555555556,
+        "spread": 0,
+        "reverbSend": 0,
+        "obstacleIds": [],
+        "portalIds": [],
+        "zoneIds": [],
+        "pathId": "resident-voxel-direct"
+      }
+    },
+    "turn": {
+      "status": "sampled",
+      "distanceMeters": 10,
+      "sampledCellCount": 11,
+      "materialRuns": [],
+      "estimate": {
+        "gain": 0.5555555555555556,
+        "lowPassHz": 20000,
+        "hardClipped": false,
+        "reasonCodes": [
+          "distance-attenuation",
+          "sampled-path"
+        ],
+        "pan": 1,
+        "distanceGain": 0.5555555555555556,
+        "spread": 0,
+        "reverbSend": 0,
+        "obstacleIds": [],
+        "portalIds": [],
+        "zoneIds": [],
+        "pathId": "resident-voxel-direct"
+      }
+    },
+    "openShaft": {
+      "status": "sampled",
+      "distanceMeters": 4.1000000000000005,
+      "sampledCellCount": 6,
+      "materialRuns": [],
+      "estimate": {
+        "gain": 0.753012048192771,
+        "lowPassHz": 20000,
+        "hardClipped": false,
+        "reasonCodes": [
+          "distance-attenuation",
+          "sampled-path"
+        ],
+        "pan": -0.21951219512195128,
+        "distanceGain": 0.753012048192771,
+        "spread": 0,
+        "reverbSend": 0,
+        "obstacleIds": [],
+        "portalIds": [],
+        "zoneIds": [],
+        "pathId": "resident-voxel-direct"
+      }
+    },
+    "grazing": {
+      "status": "sampled",
+      "distanceMeters": 4.148493702538308,
+      "sampledCellCount": 6,
+      "materialRuns": [
+        {
+          "obstacleId": "voxel-run-0",
+          "material": {
+            "materialId": "stone",
+            "transmission": 0.22,
+            "absorption": 0.65,
+            "lowPassHz": 2200,
+            "hardClip": false
+          },
+          "thicknessMeters": 0.32999381724736604
+        }
+      ],
+      "estimate": {
+        "gain": 0.06962450208782106,
+        "lowPassHz": 2200,
+        "hardClipped": false,
+        "reasonCodes": [
+          "distance-attenuation",
+          "obstructed:stone",
+          "sampled-path"
+        ],
+        "pan": 0.2651564830210423,
+        "distanceGain": 0.7508186760520077,
+        "spread": 0.31754399363255925,
+        "reverbSend": 0,
+        "obstacleIds": [
+          "voxel-run-0"
+        ],
+        "portalIds": [],
+        "zoneIds": [],
+        "pathId": "resident-voxel-direct"
+      }
+    },
+    "occluded": {
+      "status": "sampled",
+      "distanceMeters": 9.940321926381756,
+      "sampledCellCount": 14,
+      "materialRuns": [
+        {
+          "obstacleId": "voxel-run-0",
+          "material": {
+            "materialId": "stone",
+            "transmission": 0.22,
+            "absorption": 0.65,
+            "lowPassHz": 2200,
+            "hardClip": false
+          },
+          "thicknessMeters": 4.970160963190878
+        }
+      ],
+      "estimate": {
+        "gain": 0,
+        "lowPassHz": 2200,
+        "hardClipped": false,
+        "reasonCodes": [
+          "distance-attenuation",
+          "obstructed:stone",
+          "sampled-path"
+        ],
+        "pan": 0.9154633086735643,
+        "distanceGain": 0.5570330069687855,
+        "spread": 0.35,
+        "reverbSend": 0,
+        "obstacleIds": [
+          "voxel-run-0"
+        ],
+        "portalIds": [],
+        "zoneIds": [],
+        "pathId": "resident-voxel-direct"
+      }
+    },
+    "missing": {
+      "status": "unavailable",
+      "distanceMeters": 10,
+      "sampledCellCount": 6,
+      "materialRuns": [],
+      "estimate": {
+        "gain": 0,
+        "lowPassHz": 400,
+        "hardClipped": true,
+        "reasonCodes": [
+          "distance-attenuation",
+          "voxel-cell-unavailable"
+        ],
+        "pan": 1,
+        "distanceGain": 0.5555555555555556,
+        "spread": 0,
+        "reverbSend": 0,
+        "obstacleIds": [],
+        "portalIds": [],
+        "zoneIds": []
+      }
+    },
+    "disabled": {
+      "status": "disabled",
+      "distanceMeters": 10,
+      "sampledCellCount": 0,
+      "materialRuns": [],
+      "estimate": {
+        "gain": 0.5555555555555556,
+        "lowPassHz": 20000,
+        "hardClipped": false,
+        "reasonCodes": [
+          "distance-attenuation",
+          "occlusion-disabled"
+        ],
+        "pan": 1,
+        "distanceGain": 0.5555555555555556,
+        "spread": 0,
+        "reverbSend": 0,
+        "obstacleIds": [],
+        "portalIds": [],
+        "zoneIds": []
+      }
+    }
+  },
+  "signal": {
+    "near": {
+      "left": 0.083472634259734,
+      "right": 0,
+      "both": 0.083472634259734,
+      "highFrequencyRatio": 1.3670247534821736,
+      "stopped": false
+    },
+    "seam": {
+      "left": 0.06574748235416727,
+      "right": 0,
+      "both": 0.06574748235416727,
+      "highFrequencyRatio": 1.3670088363778248,
+      "stopped": false
+    },
+    "far": {
+      "left": 0.051754483549412436,
+      "right": 0,
+      "both": 0.051754483549412436,
+      "highFrequencyRatio": 1.3670017067252558,
+      "stopped": false
+    },
+    "turn": {
+      "left": 3.169048128473812e-18,
+      "right": 0.051754483549412436,
+      "both": 0.051754483549412436,
+      "highFrequencyRatio": 1.3670017067252558,
+      "stopped": false
+    },
+    "openShaft": {
+      "left": 0.057144431515638146,
+      "right": 0.04019449526253445,
+      "both": 0.0698647515035684,
+      "highFrequencyRatio": 1.3670031431228211,
+      "stopped": false
+    },
+    "grazing": {
+      "left": 0.0015628325215930208,
+      "right": 0.0020847613006563827,
+      "both": 0.0026055086204546116,
+      "highFrequencyRatio": 0.2632792504959165,
+      "stopped": false
+    },
+    "occluded": {
+      "left": 0,
+      "right": 0,
+      "both": 0,
+      "highFrequencyRatio": 0,
+      "stopped": false
+    },
+    "missing": {
+      "left": 0,
+      "right": 0,
+      "both": 0,
+      "highFrequencyRatio": 0,
+      "stopped": true
+    },
+    "disabled": {
+      "left": 3.169048128473812e-18,
+      "right": 0.051754483549412436,
+      "both": 0.051754483549412436,
+      "highFrequencyRatio": 1.3670017067252558,
+      "stopped": false
+    }
+  },
+  "originalCue": "deterministic non-musical noise PCM; no fetched content",
+  "remaining": [
+    "real-gesture-device-listening",
+    "host-geometry-adapter-integration"
+  ]
+}
